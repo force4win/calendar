@@ -1,7 +1,7 @@
 use super::*;
 use std::{fs, io, path::Path};
 
-#[derive(Clone, Copy, PartialEq, Eq, Default, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, Default, Debug, serde::Serialize, serde::Deserialize)]
 pub enum Theme {
     #[default]
     Midnight,
@@ -200,7 +200,7 @@ impl Palette {
 
 #[derive(Default)]
 pub struct Themes {
-    chosen: Theme,
+    pub(super) chosen: Theme,
     preview: Option<Theme>,
     open: bool,
     applied: Option<Theme>,
@@ -218,7 +218,7 @@ impl Themes {
             ..Default::default()
         }
     }
-    fn save(&mut self, path: &Path, t: Theme) -> io::Result<()> {
+    pub(super) fn save(&mut self, path: &Path, t: Theme) -> io::Result<()> {
         let file = path.with_extension("theme");
         if let Some(dir) = file.parent() {
             fs::create_dir_all(dir)?;

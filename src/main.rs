@@ -3,6 +3,7 @@ mod data;
 mod icons;
 mod notifications;
 mod physics;
+mod settings;
 mod theme;
 #[cfg(windows)]
 mod tray;
@@ -79,7 +80,7 @@ fn main() -> eframe::Result {
                 opaque_resize: false,
                 themes: theme::Themes::load(&path),
                 chrome: Chrome::default().with_physics(physics::load(&path)),
-                physics: Default::default(),
+                physics: physics::Panel::load(&path),
                 path,
                 events,
                 day: Local::now().date_naive(),

@@ -2,6 +2,7 @@ use eframe::egui::*;
 
 #[derive(Clone, Copy)]
 pub enum Icon {
+    Settings,
     Minimize,
     Maximize,
     Restore,
@@ -16,6 +17,10 @@ pub enum Icon {
 impl Icon {
     fn png(self) -> (&'static str, &'static [u8]) {
         match self {
+            Self::Settings => (
+                "Configuración",
+                include_bytes!("../assets/icons/settings/icon6.png"),
+            ),
             Self::Minimize => (
                 "Minimizar",
                 include_bytes!("../assets/icons/minimize/icon5.png"),
@@ -87,7 +92,7 @@ impl Icon {
 fn png_assets_decode() {
     use Icon::*;
     for icon in [
-        Minimize, Maximize, Restore, Close, Previous, Next, Pending, Done, Agenda,
+        Minimize, Maximize, Restore, Close, Previous, Next, Pending, Done, Agenda, Settings,
     ] {
         let image = icon.data();
         assert_eq!(image.rgba.len(), (4 * image.width * image.height) as usize);
@@ -99,12 +104,17 @@ fn png_assets_decode() {
 fn icon_filenames_follow_policy() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/icons");
     assert!(root.join("icon5.png").is_file());
-    for entry in std::fs::read_dir(root).unwrap() {
+    for entry in std::fs::read_dir(&root).unwrap() {
         let path = entry.unwrap().path();
         if path.is_dir() {
-            assert!(path.join("icon5.png").is_file(), "{}", path.display());
+            let name = if path == root.join("settings") {
+                "icon6.png"
+            } else {
+                "icon5.png"
+            };
+            assert!(path.join(name).is_file(), "{}", path.display());
             for file in std::fs::read_dir(path).unwrap() {
-                assert_eq!(file.unwrap().file_name(), "icon5.png");
+                assert_eq!(file.unwrap().file_name(), name);
             }
         } else {
             assert_eq!(path.file_name().unwrap(), "icon5.png");

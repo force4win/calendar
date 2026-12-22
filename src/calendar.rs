@@ -175,6 +175,15 @@ impl App {
                 },
             );
             let key = date.to_string();
+            if self.physics.general.holidays.contains(&key) {
+                p.text(
+                    c.left_top() + vec2(38., 16.),
+                    Align2::LEFT_CENTER,
+                    "Festivo",
+                    style.font(11.),
+                    style.accent,
+                );
+            }
             let Some(events) = dates.get(key.as_str()) else {
                 continue;
             };

@@ -39,7 +39,7 @@ impl App {
             .frame(Frame::none())
             .show(ctx, |ui| {
                 paint(ui, r, p);
-                let bar = Rect::from_min_size(r.min, vec2(r.width() - 434., 46.));
+                let bar = Rect::from_min_size(r.min, vec2(r.width() - 478., 46.));
                 self.chrome.title_bar(ui, bar);
                 text(
                     ui,
@@ -54,8 +54,13 @@ impl App {
                         vec2(width, 31.),
                     )
                 };
-                self.physics
-                    .selector(ui, control(386., 80.), &mut self.chrome, p, &self.path);
+                self.physics.selector(
+                    ui,
+                    control(386., 40.),
+                    &mut self.chrome,
+                    &mut self.themes,
+                    &self.path,
+                );
                 self.themes.selector(ui, control(246., 184.), &self.path);
                 if Icon::Minimize.button(ui, control(121., 40.)) {
                     self.chrome.minimize(ctx);

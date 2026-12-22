@@ -63,9 +63,15 @@ Pulsa **Temas** en la barra superior desde la vista mensual o diaria. Pasa el cu
 
 Ficha guarda la selección en `agenda.theme` junto a `agenda.json`. Los temas ajustan la intensidad de los colores de las actividades sin alterar los datos de las citas.
 
-## Física
+## Configuración general
 
-Pulsa **Física** en la barra superior para ajustar el movimiento de la ventana y de la transición entre el mes y el día. Los cambios se aplican al instante.
+Abre el engranaje de la barra superior. En **Carpeta de copia** puedes indicar una carpeta y pulsar **Exportar** o **Importar**. El archivo portátil se llama `ficha-config.json` e incluye el tema, la física, los festivos y la preferencia de inicio automático. La ubicación predeterminada es `%LOCALAPPDATA%\Brisa\Agenda\data\ficha-config.json`. La exportación sustituye cualquier copia anterior en esa carpeta.
+
+Abre **Configuración** en la barra superior. En **Días festivos** puedes añadir fechas en formato `AAAA-MM-DD` o quitar las que ya guardaste. El calendario mensual las identifica con la etiqueta **Festivo**.
+
+En Windows, activa **Iniciar Ficha al entrar en Windows** para abrir la agenda cuando inicies sesión con tu cuenta. Si mueves el ejecutable, desactiva y vuelve a activar esta opción desde su nueva ubicación.
+
+En **Física de Compiz** puedes ajustar el movimiento de la ventana y de la transición entre el mes y el día. Los cambios se aplican al instante.
 
 | Control | Efecto |
 | --- | --- |

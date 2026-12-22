@@ -23,7 +23,7 @@ pub fn load(path: &Path) -> Physics {
         .unwrap_or_default()
         .clamped()
 }
-fn save(path: &Path, p: Physics) -> io::Result<()> {
+pub(super) fn save(path: &Path, p: Physics) -> io::Result<()> {
     let file = path.with_extension("physics");
     if let Some(dir) = file.parent() {
         fs::create_dir_all(dir)?;
@@ -38,22 +38,33 @@ fn save(path: &Path, p: Physics) -> io::Result<()> {
 
 #[derive(Default)]
 pub struct Panel {
+    pub general: settings::General,
     open: bool,
     unsaved: bool,
     error: bool,
 }
 impl Panel {
+    pub fn load(path: &Path) -> Self {
+        Self {
+            general: settings::General::load(path),
+            ..Default::default()
+        }
+    }
     pub fn selector(
         &mut self,
         ui: &mut Ui,
         b: Rect,
         chrome: &mut Chrome,
-        p: theme::Palette,
+        themes: &mut theme::Themes,
         path: &Path,
     ) {
         let ctx = ui.ctx().clone();
-        if button(ui, b, "Física", false) {
+        let p = themes.palette();
+        if Icon::Settings.button(ui, b) {
             self.open = !self.open;
+            if self.open {
+                self.general.refresh_startup();
+            }
             ctx.request_repaint();
         }
         if !self.open {
@@ -72,7 +83,8 @@ impl Panel {
                     .show(ui, |ui| {
                         ui.set_width(330.);
                         ui.spacing_mut().slider_width = 150.;
-                        ui.label(RichText::new("Física").size(18.));
+                        ui.heading("Configuración general");
+                        ui.label(RichText::new("Física de Compiz").size(18.));
                         ui.add_space(6.);
                         let mut physics = chrome.physics();
                         if physics_panel(ui, &mut physics) {
@@ -87,6 +99,9 @@ impl Panel {
                         if self.error {
                             ui.label("No se pudo guardar la física. Inténtalo de nuevo.");
                         }
+                        ui.separator();
+                        self.general.controls(ui, path);
+                        self.general.transfer(ui, path, chrome, themes);
                     });
             });
         // Espera a que se suelte el control para no escribir en cada cuadro.
