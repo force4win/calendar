@@ -1,9 +1,41 @@
-﻿use chrono::{NaiveDate, NaiveTime};
+use chrono::{NaiveDate, NaiveTime};
 use serde::{Deserialize, Serialize};
 use std::{fs, io, path::Path};
 
+#[derive(Clone, Serialize, Deserialize, PartialEq, Debug, Hash, Eq, Default)]
+pub enum Reminder {
+    Off,
+    AtEvent,
+    #[default]
+    OneBefore,
+    TenBefore,
+    At(String),
+}
+
+impl Reminder {
+    fn legacy() -> Self {
+        Self::AtEvent
+    }
+
+    pub fn due(&self, date: &str, time: &str) -> Option<chrono::NaiveDateTime> {
+        let date = NaiveDate::parse_from_str(date, "%Y-%m-%d").ok()?;
+        let start = date.and_time(NaiveTime::parse_from_str(time, "%H:%M").ok()?);
+        match self {
+            Self::Off => None,
+            Self::AtEvent => Some(start),
+            Self::OneBefore => start.checked_sub_signed(chrono::Duration::minutes(1)),
+            Self::TenBefore => start.checked_sub_signed(chrono::Duration::minutes(10)),
+            Self::At(value) => {
+                Some(date.and_time(NaiveTime::parse_from_str(value.trim(), "%H:%M").ok()?))
+            }
+        }
+    }
+}
+
 #[derive(Clone, Serialize, Deserialize, PartialEq, Debug)]
 pub struct Event {
+    #[serde(default = "Reminder::legacy")]
+    pub reminder: Reminder,
     pub date: String,
     pub time: String,
     pub title: String,
@@ -19,6 +51,7 @@ impl Event {
             return Err("Escribe el nombre de la actividad".into());
         }
         Ok(Self {
+            reminder: Reminder::default(),
             date: date.to_string(),
             time: t.format("%H:%M").to_string(),
             title: title.trim().into(),

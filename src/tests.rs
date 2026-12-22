@@ -8,6 +8,7 @@ fn leap_month() {
 }
 fn app(path: PathBuf) -> App {
     App {
+        reminders: Default::default(),
         opaque_resize: false,
         themes: Default::default(),
         path,

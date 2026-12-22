@@ -25,6 +25,8 @@ impl eframe::App for App {
 impl App {
     pub(super) fn draw(&mut self, ctx: &Context) {
         if ctx.input(|i| i.viewport().minimized == Some(true)) {
+            self.reminders
+                .show(ctx, &self.events, self.chrome.physics());
             return;
         }
         self.themes.apply(ctx);
@@ -73,6 +75,8 @@ impl App {
                 ui.layer_id()
             });
         self.chrome.finish(ctx, result.inner, r);
+        self.reminders
+            .show(ctx, &self.events, self.chrome.physics());
         self.opaque_resize = max && !self.chrome.is_contracting();
     }
 }

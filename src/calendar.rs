@@ -5,6 +5,7 @@ const NAMES: [&str; 6] = ["Menta", "Lavanda", "Naranja", "Azul", "Rosa", "Lima"]
 
 #[derive(Default)]
 pub(super) struct Calendar {
+    pub(super) reminder: data::Reminder,
     pub(super) daily: bool,
     transition: Option<Motion>,
     color: usize,
@@ -295,6 +296,44 @@ impl App {
                     .circle_stroke(center, 11., Stroke::new(1.5_f32, style.ink));
             }
         }
+        use data::Reminder;
+        let controls = at(r, w - 440., 132., 415., 32.);
+        ui.allocate_new_ui(UiBuilder::new().max_rect(controls), |ui| {
+            ui.horizontal(|ui| {
+                ui.label("Recordatorio");
+                let mode = &mut self.calendar.reminder;
+                let label = match mode {
+                    Reminder::Off => "Sin aviso",
+                    Reminder::AtEvent => "Al comenzar",
+                    Reminder::TenBefore => "10 min antes",
+                    Reminder::OneBefore => "1 min antes",
+                    Reminder::At(_) => "Hora específica",
+                };
+                ComboBox::from_id_salt("recordatorio-evento")
+                    .selected_text(label)
+                    .show_ui(ui, |ui| {
+                        ui.selectable_value(mode, Reminder::Off, "Sin aviso");
+                        ui.selectable_value(mode, Reminder::TenBefore, "10 min antes");
+                        ui.selectable_value(mode, Reminder::OneBefore, "1 min antes");
+                        ui.selectable_value(mode, Reminder::AtEvent, "Al comenzar");
+                        if ui
+                            .selectable_label(matches!(mode, Reminder::At(_)), "Hora específica")
+                            .clicked()
+                            && !matches!(mode, Reminder::At(_))
+                        {
+                            *mode = Reminder::At(self.time.clone());
+                        }
+                    });
+                if let Reminder::At(value) = mode {
+                    ui.add(
+                        TextEdit::singleline(value)
+                            .desired_width(55.)
+                            .char_limit(5)
+                            .hint_text("HH:MM"),
+                    );
+                }
+            });
+        });
         let submit = button(
             ui,
             at(r, w - 128., 79., 96., 34.),
@@ -307,6 +346,17 @@ impl App {
         if interactive && submit {
             match Event::new(d, &self.time, &self.title) {
                 Ok(mut e) => {
+                    e.reminder = self.calendar.reminder.clone();
+                    if matches!(e.reminder, Reminder::At(_))
+                        && !e.reminder.due(&e.date, &e.time).is_some_and(|due| {
+                            due <= d.and_time(
+                                chrono::NaiveTime::parse_from_str(&e.time, "%H:%M").unwrap(),
+                            )
+                        })
+                    {
+                        self.message = "Usa una hora válida hasta el inicio de la actividad".into();
+                        return;
+                    }
                     e.color = Some(self.calendar.color as u8);
                     let mut events = self.events.clone();
                     if let Some(i) = self.edit {
@@ -365,7 +415,7 @@ impl App {
         }
         text(
             ui,
-            r.min + vec2(335., 149.),
+            r.min + vec2(23., 178.),
             &self.message,
             14.,
             style.events[4],
@@ -373,7 +423,8 @@ impl App {
         let mut change = None;
         let mut removed = None;
         let mut pick = None;
-        let list = at(r, 19., 170., w - 38., r.height() - 184.);
+        let extra = if self.message.is_empty() { 0. } else { 28. };
+        let list = at(r, 19., 170. + extra, w - 38., r.height() - 184. - extra);
         let h = (list.height() / 12.).floor().max(29.);
         ui.allocate_new_ui(UiBuilder::new().max_rect(list), |ui| {
             ScrollArea::vertical()
@@ -490,6 +541,7 @@ impl App {
                                         self.edit = Some(i);
                                         self.title = e.title.clone();
                                         self.time = e.time.clone();
+                                        self.calendar.reminder = e.reminder.clone();
                                         self.calendar.color = index(e);
                                         self.message.clear();
                                         self.delete = None;

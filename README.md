@@ -1,12 +1,50 @@
 ﻿# Ficha
 
-[Inicio](../README.md) · [Motor de animaciones](../biblioteca/README.md)
+Ficha es una agenda diaria de escritorio escrita en Rust. Permite consultar un calendario mensual, abrir cualquier fecha en una vista por horas y crear, editar, completar o eliminar actividades. La interfaz está en español y está diseñada principalmente para Windows.
 
 La agenda abre en una ventana centrada de 1000 × 680 en el mes actual. El círculo de color identifica la fecha de hoy. Las tarjetas muestran la hora y el comienzo del título. El contador **+N más** indica cuántas actividades adicionales tiene la fecha.
 
+## Requisitos
+
+Necesitas Windows 10 u 11, Rust estable con Cargo y Git disponible en el `PATH`. Instala Rust mediante [rustup](https://rustup.rs/) y comprueba la instalación con:
+
+```powershell
+rustc --version
+cargo --version
+git --version
+```
+
+La primera compilación necesita acceso a Internet para descargar las dependencias de crates.io y la dependencia Git `biblioteca`.
+
 ## Ejecutar
 
-Desde `proyecto`, con Rust y Cargo instalados, ejecuta `cargo run`. Para generar un ejecutable optimizado, usa `cargo build --release`. En Windows, con la configuración predeterminada de Cargo, el resultado queda en `target\release\agenda.exe`.
+Desde la raíz de este proyecto, ejecuta:
+
+```powershell
+cargo run
+```
+
+También puedes usar el script incluido:
+
+```powershell
+.\build_run.bat
+```
+
+El script compila en modo debug y, si la compilación termina correctamente, inicia Ficha. La ventana se abre centrada con un tamaño inicial de 1000 × 680 puntos y un tamaño mínimo de 944 × 624.
+
+Para generar una versión optimizada:
+
+```powershell
+cargo build --release
+```
+
+El ejecutable queda en `target\release\agenda.exe`. El script equivalente es `.\release.bat`.
+
+## Recordatorios de actividades
+
+Al crear o editar una actividad, elige su **Recordatorio**. Las actividades nuevas proponen **1 min antes**. También puedes elegir **Al comenzar**, **Sin aviso** u **Hora específica**. Esta última acepta una hora local del mismo día en formato de 24 horas, hasta el inicio de la actividad. Las actividades de versiones anteriores conservan el aviso al comenzar.
+
+Los avisos se apilan en la esquina inferior derecha del escritorio principal, por encima de la barra de tareas, incluso con Ficha minimizada. **Snooze** pospone el aviso un minuto y **Voy** confirma que lo viste. La actividad sigue pendiente hasta que la marques como completada.
 
 ## Temas
 
@@ -73,6 +111,28 @@ Ficha conserva la carpeta original para seguir leyendo las actividades guardadas
 
 Para hacer una copia, cierra la aplicación y copia `agenda.json` a una ubicación privada. Para restaurarla, cierra la aplicación, conserva una copia del archivo actual y coloca el respaldo en la ruta original.
 
+## Estructura del proyecto
+
+```text
+calendar/
+├── Cargo.toml          # Dependencias y configuración del crate
+├── Cargo.lock          # Versiones exactas resueltas por Cargo
+├── src/
+│   ├── main.rs         # Inicio de eframe y estado global
+│   ├── calendar.rs     # Calendario mensual y vista diaria
+│   ├── view.rs         # Ventana, barra superior y composición visual
+│   ├── theme.rs        # Temas y persistencia de preferencias
+│   ├── physics.rs      # Ajustes del movimiento de la ventana
+│   ├── data.rs         # Modelo Event y almacenamiento JSON
+│   ├── icons.rs        # Carga de iconos PNG
+│   └── tests.rs        # Pruebas de interacción
+├── assets/icons/       # Recursos PNG, todos llamados icon5.png
+├── build_run.bat       # Compila en debug y ejecuta
+└── release.bat         # Compila en release
+```
+
+La biblioteca `biblioteca` no está dentro de este checkout: Cargo la descarga desde `https://github.com/force4win/simucompizlib` según la entrada de `Cargo.toml`.
+
 ## Desarrollo
 
 - [main.rs](src/main.rs) inicializa la aplicación y gestiona el guardado.
@@ -83,6 +143,42 @@ Para hacer una copia, cierra la aplicación y copia `agenda.json` a una ubicaci�
 - [tests.rs](src/tests.rs) prueba la navegación y simula interacciones con la interfaz.
 
 Ejecuta `cargo test` desde esta carpeta. Las pruebas de almacenamiento usan archivos temporales independientes de tu agenda.
+
+Antes de enviar cambios, ejecuta:
+
+```powershell
+cargo fmt -- --check
+cargo test
+cargo build --release
+```
+
+Si necesitas ver la salida de las pruebas:
+
+```powershell
+cargo test -- --nocapture
+```
+
+## Solución de problemas
+
+### Cargo no puede descargar `biblioteca`
+
+Comprueba la conexión a Internet y que Git esté disponible en el `PATH`. Vuelve a ejecutar `cargo build`; Cargo reutilizará las dependencias descargadas.
+
+### La agenda no conserva los cambios
+
+Cierra Ficha y verifica que el usuario tenga permisos de escritura en `%LOCALAPPDATA%\Brisa\Agenda\data`. Si la interfaz muestra un error al guardar, corrige los permisos o revisa si el disco está lleno.
+
+### Una agenda antigua no muestra sus actividades
+
+Comprueba que el respaldo esté en `%LOCALAPPDATA%\Brisa\Agenda\data\agenda.json`, que sea JSON válido y que la aplicación estuviera cerrada al reemplazarlo.
+
+### La ventana aparece con un tamaño o posición inesperados
+
+Usa maximizar/restaurar y vuelve a abrir Ficha. La posición inicial depende de Windows y de la configuración de varias pantallas.
+
+## Política de contribuciones
+
+Los cambios deben conservar la interfaz en español, la compatibilidad con los datos existentes, las pruebas automatizadas y la política de iconos PNG. No introduzcas emojis, fuentes de iconos, SVG ni dibujos generados por código para reemplazar los recursos de `assets/icons/`.
 
 
 

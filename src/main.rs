@@ -1,6 +1,7 @@
 ﻿#![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 mod data;
 mod icons;
+mod notifications;
 mod physics;
 mod theme;
 use Color32 as C;
@@ -70,6 +71,7 @@ fn main() -> eframe::Result {
                 .join("agenda.json");
             let events = data::load(&path)?;
             Ok(Box::new(App {
+                reminders: Default::default(),
                 opaque_resize: false,
                 themes: theme::Themes::load(&path),
                 chrome: Chrome::default().with_physics(physics::load(&path)),
@@ -88,6 +90,7 @@ fn main() -> eframe::Result {
     )
 }
 struct App {
+    reminders: notifications::Reminders,
     opaque_resize: bool,
     themes: theme::Themes,
     path: PathBuf,
@@ -139,6 +142,7 @@ fn shift(day: NaiveDate, forward: bool) -> NaiveDate {
 }
 impl App {
     fn reset(&mut self) {
+        self.calendar.reminder = Default::default();
         self.title.clear();
         self.edit = None;
         self.delete = None;
