@@ -1,0 +1,93 @@
+﻿# Ficha
+
+[Inicio](../README.md) · [Motor de animaciones](../biblioteca/README.md)
+
+La agenda abre en una ventana centrada de 1000 × 680 en el mes actual. El círculo de color identifica la fecha de hoy. Las tarjetas muestran la hora y el comienzo del título. El contador **+N más** indica cuántas actividades adicionales tiene la fecha.
+
+## Ejecutar
+
+Desde `proyecto`, con Rust y Cargo instalados, ejecuta `cargo run`. Para generar un ejecutable optimizado, usa `cargo build --release`. En Windows, con la configuración predeterminada de Cargo, el resultado queda en `target\release\agenda.exe`.
+
+## Temas
+
+Pulsa **Temas** en la barra superior desde la vista mensual o diaria. Pasa el cursor sobre una opción para probarla. Haz clic para guardar la selección o pulsa **Esc** para cancelar la vista previa.
+
+| Tema | Apariencia |
+| --- | --- |
+| Medianoche | Fondo azul oscuro y detalles menta. Es el tema inicial. |
+| Papel | Marfil, tinta oscura y líneas finas. |
+| Aurora | Degradados violeta y turquesa con tarjetas translúcidas. |
+| Matcha | Verdes suaves y esquinas redondeadas. |
+| Pop | Amarillo, violeta, bordes gruesos y sombras marcadas. |
+| Kids | Tarjetas de colores pastel y formas redondeadas. |
+| Frutiger Aero | Cielo azul, colinas verdes, burbujas y reflejos. |
+| Matrix | Fondo negro, números verdes en movimiento y fechas monoespaciadas. |
+
+Ficha guarda la selección en `agenda.theme` junto a `agenda.json`. Los temas ajustan la intensidad de los colores de las actividades sin alterar los datos de las citas.
+
+## Física
+
+Pulsa **Física** en la barra superior para ajustar el movimiento de la ventana y de la transición entre el mes y el día. Los cambios se aplican al instante.
+
+| Control | Efecto |
+| --- | --- |
+| Rapidez | Velocidad con la que la superficie llega a su sitio. |
+| Amortiguación | Un valor bajo rebota más. Desde 1 no rebota. |
+| Elasticidad | Cuánto se estira la ventana al arrastrarla. |
+
+**Probar movimiento** sacude la ventana y **Restablecer** recupera los valores iniciales. Ficha guarda los ajustes en `agenda.physics` junto a `agenda.json`.
+
+## Del mes al día
+
+1. Usa las flechas para cambiar de mes. Pulsa **Hoy** para volver al mes actual.
+2. Pulsa cualquier casilla para expandirla con Ficha. La columna izquierda abarca de 00:00 a 11:59 y la derecha, de 12:00 a 23:59. Las citas que coinciden en una hora se apilan. Desplázate hacia abajo cuando haya más filas de las que caben en la ventana.
+3. Pulsa una hora para rellenar el formulario o escríbela en formato de 24 horas, por ejemplo `14:30`. Escribe un título de hasta 160 caracteres, elige uno de los seis colores y pulsa **Añadir**.
+4. Marca la casilla de una actividad para actualizar el progreso. Usa **Editar** para cambiar la hora, el título o el color y pulsa **Guardar**. Para eliminar una actividad, pulsa **Eliminar** y luego **Borrar**.
+5. Las flechas de la vista diaria cambian de día. Pulsa **Volver al mes** o **Esc** para volver al calendario. Guarda los cambios antes de navegar para conservarlos.
+
+Las citas anteriores reciben un color calculado a partir del título. Puedes cambiarlo al editarlas.
+
+## Ventana principal
+
+La agenda usa la integración de Ficha con egui. La barra, el calendario y las actividades se deforman juntos. Windows gestiona la posición y el estado de la ventana.
+
+| Acción | Control |
+| --- | --- |
+| Mover | Arrastra la barra superior con la ventana en tamaño normal. Suelta para ver el rebote. |
+| Redimensionar | Arrastra un borde o una esquina. |
+| Maximizar o restaurar | Haz doble clic en la barra superior o usa el botón cuadrado. |
+| Minimizar | Pulsa **Minimizar**. La agenda se contrae hacia su borde inferior. Recupera la ventana desde la barra de tareas. |
+| Cerrar | Pulsa **Cerrar** o usa Alt+F4. |
+
+La animación de minimización apunta al centro del borde inferior de la ventana. La posición real del icono en la barra de tareas depende de Windows. Los controles del sistema pueden aplicar sus propias transiciones.
+
+## Datos y copias de seguridad
+
+La aplicación guarda los cambios confirmados en un archivo JSON local. En Windows puedes localizarlo desde PowerShell con este comando.
+
+```powershell
+Join-Path $env:LOCALAPPDATA 'Brisa\Agenda\data\agenda.json'
+```
+
+Ficha conserva la carpeta original para seguir leyendo las actividades guardadas antes del cambio de nombre. El archivo se crea al guardar el primer cambio. Contiene la fecha, hora, título y estado de cada actividad en texto legible. La agenda funciona sin sincronización en la nube.
+
+Para hacer una copia, cierra la aplicación y copia `agenda.json` a una ubicación privada. Para restaurarla, cierra la aplicación, conserva una copia del archivo actual y coloca el respaldo en la ruta original.
+
+## Desarrollo
+
+- [main.rs](src/main.rs) inicializa la aplicación y gestiona el guardado.
+- [calendar.rs](src/calendar.rs) dibuja el mes, la agenda por horas y las transiciones.
+- [view.rs](src/view.rs) dibuja el panel y conecta sus controles con Ficha.
+- [physics.rs](src/physics.rs) muestra el panel de física y guarda sus ajustes.
+- [data.rs](src/data.rs) valida las actividades y gestiona el archivo JSON.
+- [tests.rs](src/tests.rs) prueba la navegación y simula interacciones con la interfaz.
+
+Ejecuta `cargo test` desde esta carpeta. Las pruebas de almacenamiento usan archivos temporales independientes de tu agenda.
+
+
+
+## Política de iconos
+
+Todos los iconos de la agenda proceden directamente de [imágenes PNG](assets/icons/). Cada imagen se llama `icon5.png`. El [icono principal](assets/icons/icon5.png) queda en la raíz de esa carpeta y cada control tiene una subcarpeta propia, por ejemplo [Cerrar](assets/icons/close/icon5.png). El [cargador de iconos](src/icons.rs) los incluye en el ejecutable. Al añadir un control, sigue la [política del proyecto](../AGENTS.md) y agrega su PNG a la prueba de decodificación.
+
+

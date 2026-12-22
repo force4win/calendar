@@ -1,0 +1,30 @@
+# Artefactos de compilación de Rust/Cargo
+/target/
+
+# Logs y archivos temporales generados localmente
+/*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*.rs.bk
+
+# Variables de entorno y secretos locales
+.env
+.env.*
+!.env.example
+
+# Configuración y metadatos de editores/IDE
+.idea/
+.vscode/
+*.iml
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Cobertura y resultados de herramientas de desarrollo
+coverage/
+.nyc_output/
