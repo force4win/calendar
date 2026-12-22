@@ -32,8 +32,10 @@ dependencies = [
  "chrono",
  "directories",
  "eframe",
+ "raw-window-handle",
  "serde",
  "serde_json",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]

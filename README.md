@@ -94,10 +94,10 @@ La agenda usa la integración de Ficha con egui. La barra, el calendario y las a
 | Mover | Arrastra la barra superior con la ventana en tamaño normal. Suelta para ver el rebote. |
 | Redimensionar | Arrastra un borde o una esquina. |
 | Maximizar o restaurar | Haz doble clic en la barra superior o usa el botón cuadrado. |
-| Minimizar | Pulsa **Minimizar**. La agenda se contrae hacia su borde inferior. Recupera la ventana desde la barra de tareas. |
+| Minimizar | Pulsa **Minimizar** para ocultar Ficha en la bandeja de Windows. Haz clic en su icono junto al reloj para volver a abrirla. |
 | Cerrar | Pulsa **Cerrar** o usa Alt+F4. |
 
-La animación de minimización apunta al centro del borde inferior de la ventana. La posición real del icono en la barra de tareas depende de Windows. Los controles del sistema pueden aplicar sus propias transiciones.
+Si Windows agrupa los iconos de la bandeja, abre **Mostrar iconos ocultos** junto al reloj para encontrar Ficha.
 
 ## Datos y copias de seguridad
 

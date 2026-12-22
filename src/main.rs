@@ -4,6 +4,8 @@ mod icons;
 mod notifications;
 mod physics;
 mod theme;
+#[cfg(windows)]
+mod tray;
 use Color32 as C;
 use biblioteca::native::{Chrome, grid};
 use chrono::{Datelike, Local, Months, NaiveDate};
@@ -70,6 +72,8 @@ fn main() -> eframe::Result {
                 .data_local_dir()
                 .join("agenda.json");
             let events = data::load(&path)?;
+            #[cfg(windows)]
+            tray::install(cc);
             Ok(Box::new(App {
                 reminders: Default::default(),
                 opaque_resize: false,
